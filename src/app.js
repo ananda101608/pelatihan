@@ -1,3 +1,11 @@
+
+
+
+
+
+
+
+
 const express = require("express");
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -15,6 +23,57 @@ app.get("/", (req, res) => {
 
 app.get("/students", (req, res) => {
     res.json({ success: true, data: students });
+});
+
+app.get("/students/:id", (req, res) => {
+    const student = students.find(item => item.id === Number(req.params.id));
+    if (!student) return res.status(404).json({ success: false, message: "Student not found" });
+    res.json({ success: true, data: student });
+});
+
+app.post("/students", (req, res) => {
+  const { name, class: studentClass, major } = req.body || {};
+  if (!name || !studentClass || !major) {
+    return res.status(400).json({ success: false, message: "Name, class, and major are required" });
+  }
+
+  const newStudent = {
+    id: students.length > 0 ? students[students.length - 1].id + 1 : 1,
+    name,
+    class: studentClass,
+    major
+  };
+  students.push(newStudent);
+
+  res.status(201).json({ success: true, data: newStudent });
+});
+
+app.put("/students/:id", (req, res) => {
+  const student = students.find(item => item.id === Number(req.params.id));
+  if (!student) {
+    return res.status(404).json({ success: false, message: "Student not found" });
+  }
+
+  const { name, class: studentClass, major } = req.body || {};
+  if (!name || !studentClass || !major) {
+    return res.status(400).json({ success: false, message: "Name, class, and major are required" });
+  }
+
+  student.name = name;
+  student.class = studentClass;
+  student.major = major;
+
+  res.json({ success: true, message: "Student updated", data: student });
+});
+
+app.delete("/students/:id", (req, res) => {
+  const index = students.findIndex(item => item.id === Number(req.params.id));
+  if (index === -1) {
+    return res.status(404).json({ success: false, message: "Student not found" });
+  }
+
+  const deletedStudent = students.splice(index, 1)[0];
+  res.json({ success: true, message: "Student deleted", data: deletedStudent });
 });
 
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
